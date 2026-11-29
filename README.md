@@ -247,6 +247,13 @@ Full details: [resources/test-report-sprint-1.md](resources/test-report-sprint-1
 | Prompts | Logged per stage in `resources/Prompts.md` |
 | Secrets | Kept only in the git-ignored `mcp_config.json` |
 
+### Severity and priority
+
+- **Severity** describes the impact of a defect on the system or its users. In this project it is recorded using a `severity-*` label.
+- **Priority** describes how urgently a defect should be addressed, considering factors such as business needs and available workarounds. It is recorded in Jira's Priority field.
+
+The two can differ: a severe defect with a workaround might be scheduled after a less severe defect affecting a critical release. In Sprint 1, all bugs had Jira Priority Medium despite different severity labels; the [report](resources/test-report-sprint-1.md) therefore uses severity labels for its defect breakdown.
+
 ---
 
 ## License
