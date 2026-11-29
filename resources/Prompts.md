@@ -75,7 +75,7 @@ Third: booking state not persisted across sessions.
 ### Prompt 1
 
 ```text
-Prompt 1 — Positive, negative and edge test scenarios (edited)
+Prompt 1 — Positive, negative and edge test scenarios
 Tool: Claude
 
 You are a QA engineer testing BookNow, a room booking application.
@@ -123,7 +123,6 @@ Assign to the current sprint.
 
 **Goal:** explore the buggy app against the spec and find defects.
 **Tool:** Antigravity
-**Status:** to be added manually
 
 ### Prompt 1
 
@@ -259,12 +258,13 @@ Run testing session again and check if the bugs listed in Jira project BOOK are 
 ### Prompt 1
 
 ```text
-Prompt 1 — Sprint 1 test summary report
+Prompt 1 — Sprint 1 test summary report (edited)
 Tool: Claude
 
 Read all issues in Jira project BOOK for BOOK Sprint 1.
 Count test case Tasks by label status — how many passed, failed, blocked, not executed.
-Count Bug issues by priority — Critical, High, Medium, Low.
+Count Bug issues by severity — Critical, High, Medium, Low — using their
+severity labels and descriptions. Report Jira Priority separately and flag discrepancies.
 List which bugs are resolved and which are still open with their ticket numbers.
 Then generate a professional test summary report including: executive summary,
 execution summary with pass rate, defect summary by severity, outstanding risks

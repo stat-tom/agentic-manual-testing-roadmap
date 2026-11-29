@@ -7,7 +7,7 @@
 | **Specification** | `booknow-sprint-requirements.md` (§1.1 Login, §1.2 Rooms, §1.3 Booking, §1.4 Confirmation, §1.5 General) |
 | **Data source** | Jira project BOOK, 66 issues (BOOK-1 … BOOK-66), read 22 Nov 2026 ~15:05 CET |
 | **Prepared by** | T S |
-| **Recommendation** | **CONDITIONAL GO** |
+| **Recommendation** | **NO-GO** |
 
 ---
 
@@ -17,7 +17,7 @@ Sprint 1 verified the BookNow app against all five areas of the specification: L
 
 43 of 52 test cases (82.7%) are complete; 9 (17.3%) are still In Progress. All 14 defects are resolved, including the single Critical defect (BOOK-55: invalid or empty credentials accepted, no auth guard) and all six High defects. **No defect is open.**
 
-The remaining risk is not open bugs but incomplete and thin verification: nine unfinished test cases, no negative-path test cases for login and booking validation, and fix verification recorded only as a "fixed" comment on each bug. These can be closed within the sprint window, so the recommendation is **Conditional GO** (see §6).
+The remaining risk is not open bugs but incomplete and thin verification: nine unfinished test cases, no negative-path test cases for login and booking validation, and fix verification recorded only as a "fixed" comment on each bug. The recommendation is **No-Go** against the test plan's exit criteria (see §6).
 
 | Metric | Value |
 |---|---|
@@ -156,22 +156,25 @@ No risk remains from open bugs. The residual risks are about verification qualit
 
 ## 6. Go / No-Go Recommendation
 
-### **CONDITIONAL GO**
+### **NO-GO**
+
+The [test plan](<BookNow Test Plan — Current Sprint.docx>) requires all High-priority tests to be executed, none left Not Run or Blocked, zero open Priority 1 bugs, and at most two open Priority 2 bugs with developer acknowledgement. It also requires fixes to be retested on staging and adjacent High-priority cases re-run before bugs count as closed. If any condition is missed, the plan calls for a No-Go recommendation.
 
 **Rationale**
 
 1. **No open defects.** All 14 defects are resolved, including the Critical (BOOK-55) and all six High defects.
 2. **Every specification area has executed coverage.** The full flow (login → rooms → booking → confirmation) is exercised by completed tests TC-LOG-07, TC-BKG-04 and TC-CNF-02 … 06.
-3. **Execution is incomplete.** 82.7% completion is short of a full run. The sprint documents define no exit criteria, so the common bar was applied: all planned tests executed and no open Critical/High defects. The second part is met, the first is not.
-4. **The highest-severity fixes are lightly verified.** BOOK-55, 63 and 64 are backed by a "fixed" comment and no negative-path test cases (R2, R3).
+3. **Execution is incomplete.** All test cases have High priority; nine remain In Progress and are treated as not executed for this report. Under that mapping, the test execution criterion is not met.
+4. **No open Priority 1 or 2 bugs are reported.** Jira shows no open bugs, so the plan's open-bug limits are met as recorded.
+5. **Required retesting is not evidenced.** Fixes have only a "fixed" comment; retesting on staging and reruns of adjacent High-priority cases are not recorded (R3). The highest-severity fixes also lack dedicated negative-path tests (R2).
 
-**Conditions to convert to an unconditional GO** (achievable before the sprint ends on 27 Nov 00:00 CET)
+**Actions before reconsidering GO**
 
-1. Execute the 9 remaining test cases on the fixed build; all pass with no new Critical/High defect.
-2. Add and pass negative-path test cases for BOOK-55 (empty/wrong credentials, auth guard) and BOOK-63/64 (blank fields, bad email/phone, check-out ≤ check-in, guests ≤ 0).
-3. Record the verified build and browser/OS, and align the Priority field with severity on the 14 bugs.
+1. Confirm the results of all High-priority tests, execute any not run or blocked, and assess open Priority 1 and Priority 2 bugs against the plan's limits.
+2. Record evidence of fix retesting on staging and reruns of adjacent High-priority cases; resolve the missing staging environment before claiming this criterion is met.
+3. Mitigate R2 by adding and running negative and edge tests for BOOK-55, BOOK-63 and BOOK-64; record the build and browser/OS and reconcile defect priority and severity.
 
-**The recommendation reverts to NO-GO if** any of the 9 remaining tests or the added negative tests exposes a new Critical or High defect, or if a regression appears in a previously fixed defect.
+The final Go/No-Go decision remains with the tester.
 
 ---
 

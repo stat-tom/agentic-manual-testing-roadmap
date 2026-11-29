@@ -231,7 +231,7 @@ Tips:
 | Bugs | 14 (1 Critical, 6 High, 5 Medium, 2 Low) |
 | Test cases completed | 43 / 52 (82.7%) |
 | Open defects | 0 |
-| Recommendation | **Conditional GO** |
+| Recommendation | **No-Go** |
 
 Full details: [resources/test-report-sprint-1.md](resources/test-report-sprint-1.md).
 

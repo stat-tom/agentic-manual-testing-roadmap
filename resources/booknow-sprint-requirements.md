@@ -2,7 +2,7 @@
 
 **Project:** BookNow — Hotel Room Booking (web app)
 **Used in:** This is the spec you verify the app against.
-**App:** `booknow/booknow-broken/` (buggy).
+**App:** `booknow/` (buggy).
 
 > This is your independent project. Explore the app, design test cases from this spec, and
 > report the bugs you find. The bug count is **not disclosed** here — finding them is the job.
