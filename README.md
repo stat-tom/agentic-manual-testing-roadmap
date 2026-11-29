@@ -75,7 +75,7 @@ Each stage lists its **goal**, **how to run it**, the **human checkpoint** and i
 
 - **Goal:** design reviewable, traceable test cases from the spec.
 - **How (two-step):**
-  1. **Scenarios first** — ask Claude for a list of scenarios per spec area, titles only. Request positive, negative and edge scenarios; Sprint 1 started with positive ones only, which left a negative-path gap (see risk R2 in the [report](resources/test-report-sprint-1.md)).
+  1. **Scenarios first** — ask Claude for a list of scenarios per spec area, titles only. Request positive, negative and edge scenarios; Sprint 1 started with positive ones only, which left a negative-path gap (see risk R2 in the [report](resources/test-report-sprint-1.md)). Negative and edge test cases were added in Sprint 2.
   2. **Full test cases** — turn the selected scenarios into test cases with ID, title, preconditions, numbered steps, expected result and priority.
 - **Human checkpoint:** remove duplicates and low-value scenarios before anything is written to Jira.
 - **Exit criteria:** an agreed set of test cases grouped by feature area.

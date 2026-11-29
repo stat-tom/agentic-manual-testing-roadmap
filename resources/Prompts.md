@@ -75,13 +75,14 @@ Third: booking state not persisted across sessions.
 ### Prompt 1
 
 ```text
-Prompt 1 — Positive test scenarios
+Prompt 1 — Positive, negative and edge test scenarios (edited)
 Tool: Claude
 
 You are a QA engineer testing BookNow, a room booking application.
-Based on the requirements and app code I have attached, generate all positive
-test scenarios for each of these features: Login, Rooms, Booking, Confirmation, browser title tab.
-List every scenario where the application should work correctly when used as intended.
+Based on the requirements and app code I have attached, generate positive,
+negative and edge test scenarios for each of these features: Login, Rooms, Booking, Confirmation, browser title tab.
+Cover scenarios where the application should work correctly when used as intended,
+invalid or unexpected input and actions, and boundary values.
 Present as a numbered list grouped by feature — scenario titles only, no steps yet.
 ```
 
@@ -107,7 +108,7 @@ Expected Result, Priority. Group by feature.
 ### Prompt 1
 
 ```text
-Prompt 3 — Jira tasks from scenarios
+Prompt 1 — Jira tasks from scenarios
 Tool: Claude
 
 Turn scenarios from each section into Jira Tasks in project BOOK.
@@ -194,11 +195,11 @@ Change Jira statuses of each bug to 'In progress'/'W toku' after that.
 
 ---
 
-## Stage 7 — Test execution and bug reporting
+## Stage 7 — Verification and regression planning
 
-**Goal:** execute the test cases against the app and write bug reports for what fails.
+**Goal:** prepare verification procedures for the fixes and identify regression risks.
 **Tool:** Claude
-**Outcome in Jira:** 14 bugs, BOOK-53 … BOOK-66 (1 Critical, 6 High, 5 Medium, 2 Low)
+**Outcome:** verification procedures for fixed bugs and a prioritised regression list.
 
 ### Prompt 1
 
