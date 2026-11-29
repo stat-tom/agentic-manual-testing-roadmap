@@ -1,7 +1,5 @@
 # Roadmap
 
-**Section 11 · Clip 2 — Your Task Checklist**
-
 Work through in order:
 
 - [x] **1. Requirements analysis** — Claude reads the spec + BookNow HTML/JS → feature list with validations, then a test plan (scope, approach, criteria, risks) → save locally
