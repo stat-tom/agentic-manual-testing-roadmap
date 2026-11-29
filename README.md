@@ -146,6 +146,9 @@ Each stage lists its **goal**, **how to run it**, the **human checkpoint** and i
 │   ├── booknow-sprint-requirements.md# Specification used as the test basis
 │   ├── BookNow Test Plan — Current Sprint.docx
 │   └── test-report-sprint-1.md       # Sprint 1 test summary report
+├── skills/
+│   └── agentic-manual-testing/
+│       └── SKILL.md                  # Agent skill encoding this workflow
 ├── mcp_config.json                   # Local MCP server config (git-ignored)
 ├── LICENSE
 └── README.md
