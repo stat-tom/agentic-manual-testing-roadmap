@@ -16,6 +16,14 @@ How to run the [agentic-manual-testing skill](../skills/agentic-manual-testing/S
 | `/stage8` | Fix verification, retest and regression | Fixed build available | Stage 7 output, fixed build | Verified or reopened bugs, accurate statuses | `/stage9` |
 | `/stage9` | Test report | Retest finished | Live Jira data | `resources/test-report-<sprint>.md`, Go/No-Go recommendation | — |
 
+## Using commands in VS Code Agent Chat
+
+The slash commands are available as skills in `.github/skills/`. Open this repository in VS Code, start a fresh chat with the **Copilot** harness, type `/`, and select `/stage1` through `/stage9` from the suggestions. You can add a scope after the command, for example `/stage2 Booking area only`.
+
+The prompt files in `.github/prompts/` are for the deprecated Local harness; they are not available in Copilot harness sessions. If the skills do not appear in a fresh Copilot chat, use **Chat: Open Customizations** to check that the workspace skills are discovered.
+
+Each prompt follows the matching stage in [the agentic manual testing skill](../skills/agentic-manual-testing/SKILL.md), checks prerequisites and stops at that stage's human checkpoint.
+
 ## Rules
 
 1. **One command = one stage.** A command never continues into the next stage. Run the next command yourself.
