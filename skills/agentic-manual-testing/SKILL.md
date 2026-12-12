@@ -11,17 +11,41 @@ A repeatable 9-stage workflow in which agents do the heavy lifting and the human
 
 Tools are the ones used on BookNow and are swappable; the stages and outputs matter more than the agent.
 
-| # | Stage | Tool | Output |
-|---|-------|------|--------|
-| 1 | Requirements analysis | Claude | Feature list, approved test plan |
-| 2 | Test case design | Claude | Scenarios, then full test cases |
-| 3 | Test cases in Jira | Claude + Jira MCP | Tasks `TC-<AREA>-<nn>` |
-| 4 | Exploratory session | Antigravity + Playwright MCP | Curated confirmed findings |
-| 5 | Bug reports and linking | Cursor + Jira MCP (bugs), Claude (links) | Bugs with code references, linked to test Tasks |
-| 6 | Bug fixing and PR (optional) | GitHub Copilot | Fix branch, PR, bugs In progress |
-| 7 | Verification and regression planning | Claude | Verification steps per bug, regression list |
-| 8 | Fix verification, retest and regression | Manual, Antigravity (optional) | Verified fixes, accurate statuses |
-| 9 | Test report | Claude Desktop + Jira MCP | `resources/test-report-<sprint>.md`, Go/No-Go |
+| # | Command | Stage | Tool | Output |
+|---|---------|-------|------|--------|
+| 1 | `/stage1` | Requirements analysis | Claude | Feature list, approved test plan |
+| 2 | `/stage2` | Test case design | Claude | Scenarios, then full test cases |
+| 3 | `/stage3` | Test cases in Jira | Claude + Jira MCP | Tasks `TC-<AREA>-<nn>` |
+| 4 | `/stage4` | Exploratory session | Antigravity + Playwright MCP | Curated confirmed findings |
+| 5 | `/stage5` | Bug reports and linking | Cursor + Jira MCP (bugs), Claude (links) | Bugs with code references, linked to test Tasks |
+| 6 | `/stage6` | Bug fixing and PR (optional) | GitHub Copilot | Fix branch, PR, bugs In Progress |
+| 7 | `/stage7` | Verification and regression planning | Claude | Verification steps per bug, regression list |
+| 8 | `/stage8` | Fix verification, retest and regression | Manual, Antigravity (optional) | Verified fixes, accurate statuses |
+| 9 | `/stage9` | Test report | Claude Desktop + Jira MCP | `resources/test-report-<sprint>.md`, Go/No-Go |
+
+## Commands
+
+Each `/stage<N>` command runs **only** stage N, so any stage can be started, repeated or resumed on its own. A short user-facing summary is in [resources/QA-Cheatsheet.md](../../resources/QA-Cheatsheet.md). Optional free text after the command narrows the scope (e.g. `/stage2 Booking area only`, `/stage5 BOOK-60`).
+
+When a command is invoked:
+
+1. **Run only that stage.** Follow its section under [Workflow](#workflow); never continue into the next stage automatically.
+2. **Check prerequisites first.** Verify the stage's inputs exist (see the table below). If something is missing, say what, and ask whether to run the earlier stage or supply the input; do not invent it.
+3. **Read live state.** For Jira-dependent stages, query Jira rather than relying on earlier output, since a stage may be re-run mid-sprint.
+4. **Stop at the stage's human checkpoint** and wait for confirmation. Then report the exit criteria status and name the next command (e.g. "Next: `/stage3`").
+5. **Log prompts** under the matching stage in `resources/Prompts.md`.
+
+| Command | Prerequisites |
+|---------|---------------|
+| `/stage1` | Requirements document and access to the app source or a running instance |
+| `/stage2` | Approved feature list and test plan from `/stage1` |
+| `/stage3` | Approved test cases from `/stage2`; Jira project, sprint and Jira MCP |
+| `/stage4` | Running app, spec, Playwright MCP |
+| `/stage5` | Confirmed findings from `/stage4`; Jira MCP; source for code references |
+| `/stage6` | Bugs from `/stage5`; write access to the repository |
+| `/stage7` | Bugs marked fixed in Jira (`/stage6` or the developers' fixes) |
+| `/stage8` | Verification procedures and regression list from `/stage7`; fixed build |
+| `/stage9` | Live Jira data; `/stage8` results reflected in statuses |
 
 ## Operating principles
 
@@ -60,7 +84,7 @@ Severity (impact, recorded as the `severity-*` label) and Jira *Priority* (urgen
 
 Work through the stages in order. Each lists goal, actions, human checkpoint and exit criteria.
 
-### Stage 1 — Requirements analysis
+### Stage 1 — Requirements analysis — `/stage1`
 - **Goal:** understand the spec and what the app actually does, then define how it will be tested.
 - **Do:**
   1. Read the spec and the app source. List all features, fields, validations, business rules (e.g. pricing and discount math) and edge cases.
@@ -69,7 +93,7 @@ Work through the stages in order. Each lists goal, actions, human checkpoint and
 - **Checkpoint:** user compares the inventory with the spec and approves scope, risks and exit criteria.
 - **Exit:** feature list grouped by spec area (BookNow: Login, Rooms, Booking, Confirmation, General) and an approved plan saved under `resources/` (e.g. `resources/BookNow Test Plan — Current Sprint.docx`).
 
-### Stage 2 — Test case design
+### Stage 2 — Test case design — `/stage2`
 - **Goal:** reviewable, traceable test cases.
 - **Do:**
   1. **Scenarios first** — titles only, grouped by spec area. Cover **all three types**: positive, **negative** and edge. Do not produce positive-only suites.
@@ -87,41 +111,41 @@ Work through the stages in order. Each lists goal, actions, human checkpoint and
 - **Checkpoint:** user removes duplicates and low-value scenarios **before** anything is written to Jira.
 - **Exit:** agreed set of test cases per feature area.
 
-### Stage 3 — Test cases in Jira
+### Stage 3 — Test cases in Jira — `/stage3`
 - **Do:** create the approved cases as Jira Tasks following the conventions above, in the current sprint.
 - **Checkpoint:** user checks the created Tasks against the approved set.
 - **Exit:** every approved case exists in Jira, correctly named and labelled.
 
-### Stage 4 — Exploratory session
+### Stage 4 — Exploratory session — `/stage4`
 - **Do:** with the Playwright MCP, open the app and explore every in-scope feature against the spec: interactions, validations, edge cases, missing functionality. Report each finding as a **short title + one-sentence description**. If browser tools are unavailable, ask the user to enable or restart them.
 - **Checkpoint:** for every finding the user **confirms** (reproduces), **verifies** it against the spec, and **filters noise** (false positives, out-of-scope items such as payments, registration, search).
 - **Exit:** curated list of confirmed findings with steps and expected vs. actual results.
 
-### Stage 5 — Bug reports and linking
+### Stage 5 — Bug reports and linking — `/stage5`
 - **Do:**
   1. Create one Bug per confirmed finding with the full bug template above, including the offending file and line. Check for duplicates first.
   2. Link each bug to its matching test Task as related work, visible on both issues.
 - **Checkpoint:** user reviews severity, wording and proposed links; **ask rather than guess** when a match is unclear.
 - **Exit:** every confirmed finding has a Bug, linked to its test case(s).
 
-### Stage 6 — Bug fixing and PR (optional)
+### Stage 6 — Bug fixing and PR (optional) — `/stage6`
 - **Do:** fix bugs one by one on a **new branch**, make each fix match its bug, open a pull request, then set each bug to *In Progress*.
 - **Checkpoint:** user reviews the PR.
 - **Exit:** PR open, statuses updated.
 
-### Stage 7 — Verification and regression planning
+### Stage 7 — Verification and regression planning — `/stage7`
 - **Do:**
   1. Read the fixed bugs in Jira and write a short (about three-step) verification procedure for each.
   2. List other areas needing regression testing, and the highest-risk ones given the fixes, with reasoning. Look for bugs that share a code location, since one change can affect several.
 - **Checkpoint:** user challenges the reasoning behind the risk ranking.
 - **Exit:** verification procedure per bug and a prioritised regression list.
 
-### Stage 8 — Fix verification, retest and regression
+### Stage 8 — Fix verification, retest and regression — `/stage8`
 - **Do:** support the manual retest using the Stage 7 procedures and run the prioritised regression list; optionally start a new exploratory session (Playwright MCP) driven by the list of fixed bugs on the fixed build and write a concise summary. Update bug and test-case statuses to reflect reality. Record the build and browser/OS used.
 - **Checkpoint:** a fix is **verified only after the user has seen it behave correctly**. Reopen any bug that still reproduces, with evidence.
 - **Exit:** every fixed bug is retested and closed or reopened; all statuses are accurate.
 
-### Stage 9 — Test report
+### Stage 9 — Test report — `/stage9`
 - **Do:** read the **live** Jira project and generate `resources/test-report-<sprint>.md` containing:
   1. Header table (project, sprint, spec, data source and read time, author, recommendation).
   2. Executive summary with a metrics table.

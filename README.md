@@ -62,7 +62,7 @@ Go/No-Go ◄─ 9 Test report ◄─ 8 Fix verification and retest ◄─ 7 Veri
 
 ## Stage-by-stage guide
 
-Each stage lists its **goal**, **how to run it**, the **human checkpoint** and its **exit criteria**. Record the prompts you use in [resources/Prompts.md](resources/Prompts.md).
+Each stage lists its **goal**, **how to run it**, the **human checkpoint** and its **exit criteria**. Record the prompts you use in [resources/Prompts.md](resources/Prompts.md). Each stage can also be run on its own with `/stage1` … `/stage9`; see the [QA Cheatsheet](resources/QA-Cheatsheet.md).
 
 ### Stage 1 — Requirements analysis
 
@@ -143,6 +143,7 @@ Each stage lists its **goal**, **how to run it**, the **human checkpoint** and i
 ├── resources/
 │   ├── Roadmap.md                    # Task checklist for the 9 stages
 │   ├── Prompts.md                    # Prompt log, grouped by stage
+│   ├── QA-Cheatsheet.md              # Rules for the /stage1 … /stage9 commands
 │   ├── booknow-sprint-requirements.md# Specification used as the test basis
 │   ├── BookNow Test Plan — Current Sprint.docx
 │   └── test-report-sprint-1.md       # Sprint 1 test summary report
