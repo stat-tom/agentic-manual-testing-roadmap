@@ -1,11 +1,27 @@
 ---
 name: agentic-manual-testing
-description: Run an end-to-end, human-in-the-loop manual testing workflow with AI agents and Jira — from requirements analysis, test case design (positive, negative and edge) and Jira test tasks, through exploratory testing, bug reporting and linking, fix verification and regression planning, to a Go/No-Go test summary report. Use when asked to analyse a spec for testing, write a test plan, design or create test cases, triage exploratory findings, file or link bugs, plan retests, or produce a sprint test report for a web app tracked in Jira.
+description: Run an end-to-end, human-in-the-loop manual testing workflow with AI agents and Jira — from requirements analysis, test case design (positive, negative and edge) and Jira test tasks, through exploratory testing, bug reporting and linking, optional bug fixing and PR, fix verification, retest and regression planning, to a Go/No-Go test summary report. Use when asked to analyse a spec for testing, write a test plan, design or create test cases, triage exploratory findings, file or link bugs, plan or run retests and regression, or produce a sprint test report for a web app tracked in Jira.
 ---
 
 # Agentic Manual Testing
 
-A repeatable 9-stage workflow in which agents do the heavy lifting and the human tester keeps every decision. Demonstrated on **BookNow** (Jira project `BOOK`), but project-agnostic. See [README.md](../../README.md) for the full guide, [resources/Roadmap.md](../../resources/Roadmap.md) for the checklist and [resources/Prompts.md](../../resources/Prompts.md) for the prompt log.
+A repeatable 9-stage workflow in which agents do the heavy lifting and the human tester keeps every decision. Demonstrated on **BookNow** (Jira project `BOOK`, a static hotel-booking app in `booknow/`), but project-agnostic. See [README.md](../../README.md) for the full guide, [resources/Roadmap.md](../../resources/Roadmap.md) for the checklist and [resources/Prompts.md](../../resources/Prompts.md) for the prompt log.
+
+## Stages and tools at a glance
+
+Tools are the ones used on BookNow and are swappable; the stages and outputs matter more than the agent.
+
+| # | Stage | Tool | Output |
+|---|-------|------|--------|
+| 1 | Requirements analysis | Claude | Feature list, approved test plan |
+| 2 | Test case design | Claude | Scenarios, then full test cases |
+| 3 | Test cases in Jira | Claude + Jira MCP | Tasks `TC-<AREA>-<nn>` |
+| 4 | Exploratory session | Antigravity + Playwright MCP | Curated confirmed findings |
+| 5 | Bug reports and linking | Cursor + Jira MCP (bugs), Claude (links) | Bugs with code references, linked to test Tasks |
+| 6 | Bug fixing and PR (optional) | GitHub Copilot | Fix branch, PR, bugs In progress |
+| 7 | Verification and regression planning | Claude | Verification steps per bug, regression list |
+| 8 | Fix verification, retest and regression | Manual, Antigravity (optional) | Verified fixes, accurate statuses |
+| 9 | Test report | Claude Desktop + Jira MCP | `resources/test-report-<sprint>.md`, Go/No-Go |
 
 ## Operating principles
 
@@ -14,7 +30,7 @@ A repeatable 9-stage workflow in which agents do the heavy lifting and the human
 3. **Jira is the source of truth.** Read live Jira data for status and reporting; never rely on memory or earlier output.
 4. **State assumptions.** When data is ambiguous (e.g. Jira has no Passed/Failed status), say how you interpreted it and ask the user to confirm.
 5. **Ask when unsure.** Unclear bug-to-test matches, unclear scope or missing inputs → ask, do not guess.
-6. **Log everything.** Append each prompt used to `resources/Prompts.md` under its stage.
+6. **Log everything.** Append each prompt used to `resources/Prompts.md` under its stage, using the block `Prompt N — <short title>` / `Tool:` / prompt text.
 7. **Never expose secrets.** Credentials and API tokens live only in the git-ignored `mcp_config.json`. Never print, copy, commit or paste them into tickets, reports or prompts.
 
 ## Inputs and prerequisites
@@ -22,9 +38,9 @@ A repeatable 9-stage workflow in which agents do the heavy lifting and the human
 | Need | Details |
 |------|---------|
 | Requirements document | Numbered sections so tests can trace to them (`resources/<project>-sprint-requirements.md`) |
-| System under test | Source (`index.html`, `app.js`, `style.css`) or a running instance |
-| Jira | Project key, active sprint, issue types **Task** (test case) and **Bug** |
-| MCP servers | `playwright` (`@playwright/mcp`) for browser automation, `jira` (`mcp-atlassian`) for Jira |
+| System under test | Source (`booknow/index.html`, `app.js`, `style.css`) or a running instance. BookNow is static; serve with `cd booknow && python3 -m http.server 8000`. Test login: `guest@booknow.com` / `stay2026` |
+| Jira | Project key, active sprint, issue types **Task** (test case) and **Bug**. Workflow uses the statuses *To Do*, *In Progress* and *Done* |
+| MCP servers | `playwright` (`npx @playwright/mcp@latest`) for browser automation, `jira` (`uvx mcp-atlassian`) for Jira. Needs Node.js and `uv`; configured in the git-ignored `mcp_config.json` |
 
 If a required input or MCP server is missing, tell the user what is needed before starting.
 
@@ -32,13 +48,13 @@ If a required input or MCP server is missing, tell the user what is needed befor
 
 | Item | Convention |
 |------|------------|
-| Test case | Jira **Task**, summary `TC-<AREA>-<nn>` (e.g. `TC-LOG-06`), label = feature area, priority High unless the user says otherwise, assigned to the current sprint |
+| Test case | Jira **Task**, summary `TC-<AREA>-<nn>` (e.g. `TC-LOG-06`), label = feature area (BookNow: `Login`, `Rooms`, `Booking`, `Confirmation`, `Browser-Tab-Title`), priority High unless the user says otherwise, assigned to the current sprint |
 | Test case body | Preconditions, numbered steps (one per line), expected result, spec reference |
 | Bug | Jira **Bug**, label `severity-<critical\|high\|medium\|low>`, reproduction steps, expected vs. actual, spec reference, **code reference (file and line)**, browser/OS |
 | Traceability | Each bug is linked ("relates to") to the test Task(s) that cover it |
 | Report | `resources/test-report-<sprint>.md` |
 
-Severity and Jira *Priority* are different fields. Keep them consistent, or state clearly which one a report uses.
+Severity (impact, recorded as the `severity-*` label) and Jira *Priority* (urgency) are different fields. Keep them consistent, or state clearly which one a report uses. In BookNow Sprint 1 every bug had Priority Medium, so the report used severity labels.
 
 ## Workflow
 
@@ -51,7 +67,7 @@ Work through the stages in order. Each lists goal, actions, human checkpoint and
   2. Write a concise test plan: scope (in/out), approach, entry criteria, **specific measurable exit criteria**, prioritisation, environments, deliverables and risks. Ask for tester count, time box and environment if they are not given.
   3. State risks concretely (what blocks what), not generically.
 - **Checkpoint:** user compares the inventory with the spec and approves scope, risks and exit criteria.
-- **Exit:** feature list grouped by spec area and an approved plan saved under `resources/`.
+- **Exit:** feature list grouped by spec area (BookNow: Login, Rooms, Booking, Confirmation, General) and an approved plan saved under `resources/` (e.g. `resources/BookNow Test Plan — Current Sprint.docx`).
 
 ### Stage 2 — Test case design
 - **Goal:** reviewable, traceable test cases.
@@ -89,7 +105,7 @@ Work through the stages in order. Each lists goal, actions, human checkpoint and
 - **Exit:** every confirmed finding has a Bug, linked to its test case(s).
 
 ### Stage 6 — Bug fixing and PR (optional)
-- **Do:** fix bugs one by one on a **new branch**, make each fix match its bug, open a pull request, then set each bug to *In progress* (*W toku*).
+- **Do:** fix bugs one by one on a **new branch**, make each fix match its bug, open a pull request, then set each bug to *In Progress*.
 - **Checkpoint:** user reviews the PR.
 - **Exit:** PR open, statuses updated.
 
@@ -100,8 +116,8 @@ Work through the stages in order. Each lists goal, actions, human checkpoint and
 - **Checkpoint:** user challenges the reasoning behind the risk ranking.
 - **Exit:** verification procedure per bug and a prioritised regression list.
 
-### Stage 8 — Fix verification and retest
-- **Do:** support the manual retest using the Stage 7 procedures; optionally rerun an exploratory session on the fixed build and write a concise summary. Update bug and test-case statuses to reflect reality. Record the build and browser/OS used.
+### Stage 8 — Fix verification, retest and regression
+- **Do:** support the manual retest using the Stage 7 procedures and run the prioritised regression list; optionally start a new exploratory session (Playwright MCP) driven by the list of fixed bugs on the fixed build and write a concise summary. Update bug and test-case statuses to reflect reality. Record the build and browser/OS used.
 - **Checkpoint:** a fix is **verified only after the user has seen it behave correctly**. Reopen any bug that still reproduces, with evidence.
 - **Exit:** every fixed bug is retested and closed or reopened; all statuses are accurate.
 
@@ -120,9 +136,9 @@ Work through the stages in order. Each lists goal, actions, human checkpoint and
 
 ## Quality gates
 
-Apply these before closing any sprint (learned from BookNow Sprint 1):
+Apply these before closing any sprint (learned from BookNow Sprint 1, which finished **No-Go**: 43/52 tests done, 14 bugs all resolved, but thin negative-path coverage and unexecuted cases):
 
-- **No positive-only suites.** Critical and High fixes (e.g. auth, validation) must have dedicated negative-path regression tests.
+- **No positive-only suites.** Sprint 1 started positive-only, so negative and edge cases were added in Sprint 2. Critical and High fixes (e.g. auth, validation) must have dedicated negative-path regression tests.
 - **Exit criteria are defined up front** in the plan (e.g. all High tests executed, zero Priority 1 bugs open, at most two Priority 2 bugs open with developer acknowledgement) and the Go/No-Go is judged against them.
 - **Execution is complete.** List every non-executed test case with its key; do not report a pass rate without them.
 - **Fixes carry evidence.** Record build, browser/OS and retest evidence, not just a "fixed" comment.

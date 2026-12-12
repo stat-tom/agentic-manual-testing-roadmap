@@ -179,7 +179,7 @@ https://web-ai-testing.atlassian.net/browse/BOOK-53
 
 **Goal:** fix the bugs reported in Jira project `BOOK`, deliver the fixes in a pull request and move the bugs to In progress.
 **Tool:** Copilot
-**Outcome:** fixes on a new branch, pull request opened, bugs set to `In progress` / `W toku` in Jira
+**Outcome:** fixes on a new branch, pull request opened, bugs set to `In Progress` in Jira
 
 ### Prompt 1
 

@@ -105,7 +105,7 @@ Each stage lists its **goal**, **how to run it**, the **human checkpoint** and i
 ### Stage 6 — Bug fixing and PR
 
 - **Goal:** fix the reported bugs and deliver the fixes for review.
-- **How:** use GitHub Copilot to fix the Jira bugs one by one on a new branch, open a pull request and set each bug to *In progress* (*W toku*).
+- **How:** use GitHub Copilot to fix the Jira bugs one by one on a new branch, open a pull request and set each bug to *In Progress*.
 - **Human checkpoint:** review the PR; make sure each fix matches its bug.
 - **Exit criteria:** pull request opened and bug statuses updated.
 

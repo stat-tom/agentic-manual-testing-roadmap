@@ -35,14 +35,14 @@ The remaining risk is not open bugs but incomplete and thin verification: nine u
 
 All 66 issues in project BOOK belong to BOOK Sprint 1: 52 test case Tasks (BOOK-1 … BOOK-52, named `TC-<AREA>-<nn>`) and 14 Bugs (BOOK-53 … BOOK-66).
 
-**How results were derived.** Labels on test case Tasks only identify the feature area (`Login`, `Rooms`, `Booking`, `Confirmation`, `Browser-Tab-Title`). Jira holds no Passed / Failed / Blocked label or status, only the workflow statuses *Gotowe* (Done) and *W toku* (In Progress). Results were therefore mapped as follows:
+**How results were derived.** Labels on test case Tasks only identify the feature area (`Login`, `Rooms`, `Booking`, `Confirmation`, `Browser-Tab-Title`). Jira holds no Passed / Failed / Blocked label or status, only the workflow statuses *Done* and *In Progress*. Results were therefore mapped as follows:
 
 | Requested category | Jira source | Count |
 |---|---|---|
-| Passed | Status *Gotowe* (Done) | 43 |
+| Passed | Status *Done* | 43 |
 | Failed | No such label or status exists | 0 |
 | Blocked | No such label or status exists | 0 |
-| Not executed | Status *W toku* (In Progress), not completed | 9 |
+| Not executed | Status *In Progress*, not completed | 9 |
 
 > **Assumption to confirm:** Done is read as "executed and passed on the fixed build". Jira does not record a per-test result, so if any Done test actually failed, the pass rate in §3 is overstated.
 
@@ -114,7 +114,7 @@ The Jira *Priority* field is Medium on every bug; by that field alone the count 
 
 ### Resolved defects (14)
 
-All 14 are in status *Gotowe* (Done), resolved on 22 Nov 2026 between 14:31:22 and 14:31:38, about six hours after being raised (08:35). Each carries the comment "The issue is fixed."
+All 14 are in status *Done*, resolved on 22 Nov 2026 between 14:31:22 and 14:31:38, about six hours after being raised (08:35). Each carries the comment "The issue is fixed."
 
 | Key | Severity | Summary |
 |---|---|---|
